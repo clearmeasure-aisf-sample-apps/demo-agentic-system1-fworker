@@ -55,7 +55,7 @@ $Scenarios = [ordered]@{
 
 'orphan claim refs: an accept takes one over, the sweep removes those of closed items and keeps a young one (issue 47)' = {
     $inst = "$((Get-Content -Raw (Join-Path $script:Work 'instance.test.json') | ConvertFrom-Json).name)"
-    $repo = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders"
+    $repo = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders"
     $refs = { @((Invoke-RestMethod "$repo/git/matching-refs/factory/$inst/claims/" -Headers @{ Authorization = 'Bearer fake-operator' }) | ForEach-Object { $_ } | ForEach-Object { "$($_.ref)" }) }
     # a ref left by an accept cut off between the ref and the state: the item state holds no claim
     $n = New-Item-Fake 'Orphan ref' 'x' $L
@@ -171,11 +171,11 @@ $Scenarios = [ordered]@{
     $mp4 = New-TestMp4 'demo-a.mp4' 4096
     $r = F 'w1' @('publish-demo', '--item', $n, '--file', $mp4); CheckExit 'publish-demo' $r 0
     Check 'the answer names the release and the asset' ($r.release -eq "demo-$n" -and $r.asset -eq "demo-$n.mp4" -and $r.size -eq 4096 -and $r.created -eq $true -and $r.replaced -eq $false -and "$($r.release_url)" -like "*/releases/tag/demo-$n") ($r | ConvertTo-Json -Compress)
-    $rel = Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/releases/tags/demo-$n"
+    $rel = Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/releases/tags/demo-$n"
     Check 'the release has the shape of a demo release' ($rel.prerelease -eq $true -and $rel.target_commitish -eq 'master' -and $rel.name -eq "Demo video for #$n" -and @($rel.assets).Count -eq 1 -and $rel.assets[0].size -eq 4096 -and $rel.assets[0].content_type -eq 'video/mp4') ($rel | ConvertTo-Json -Compress -Depth 4)
     $r = F 'w1' @('publish-demo', '--item', $n, '--file', (New-TestMp4 'demo-b.mp4' 8192)); CheckExit 'a second publish' $r 0
     Check 'the second publish reuses the release and replaces the asset' ($r.created -eq $false -and $r.replaced -eq $true -and $r.size -eq 8192) ($r | ConvertTo-Json -Compress)
-    $rel = Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/releases/tags/demo-$n"
+    $rel = Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/releases/tags/demo-$n"
     Check 'one asset, the new one' (@($rel.assets).Count -eq 1 -and $rel.assets[0].size -eq 8192) ($rel.assets | ConvertTo-Json -Compress)
     $bad = TmpFile 'not-a-video.mp4' 'plain text that is named like a video'
     $r = F 'w1' @('publish-demo', '--item', $n, '--file', $bad); CheckExit 'a file that is not an MP4 is refused by the client' $r 2 'not-mp4'
@@ -283,7 +283,7 @@ $Scenarios = [ordered]@{
     $v = Do-Verdict $n $pr
     Fake 'config' @{ masterArchitecture = 'failure' } | Out-Null   # the merge commit gets a failed architecture check at once
     $m = F 'w1' @('merge', '--item', $n, '--pr', $pr); CheckExit 'merge' $m 0
-    Check 'the merge commit has the failed architecture check' (@(Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/commits/$((Get-FakePr $pr).mergeSha)/check-runs").check_runs | Where-Object { $_.name -eq 'architecture' -and $_.conclusion -eq 'failure' }).Count -eq 1
+    Check 'the merge commit has the failed architecture check' (@(Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/commits/$((Get-FakePr $pr).mergeSha)/check-runs").check_runs | Where-Object { $_.name -eq 'architecture' -and $_.conclusion -eq 'failure' }).Count -eq 1
     $done = Wait-Until -Seconds 40 { (Get-FakeIssue $n).column -eq 'Done' }
     Check 'the docs-only item finished' $done "column $((Get-FakeIssue $n).column)"
     Check 'it was never called broken' (@((Get-FakeIssue $n).comments | Where-Object { $_.body -like '*master is BROKEN*' -or $_.body -like '*master checks failed*' }).Count -eq 0)

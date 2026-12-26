@@ -173,7 +173,7 @@ sealed class World
         ("worker", EnvOf(e, "FWORKER_NAME")), ("item", EnvOf(e, "FWORKER_ITEM")), ("phase", EnvOf(e, "FWORKER_PHASE")), ("nonce", EnvOf(e, "FWORKER_NONCE")), ("profile", EnvOf(e, "FWORKER_MODEL_PROFILE")),
         ("image", e.Containers.FirstOrDefault()?["image"]?.ToString()), ("env", e.Containers.FirstOrDefault()?["env"]?.DeepClone()))).ToArray())));
 
-    const string Owner = "clearmeasure-aisf-sample-apps", Repo = "cmdemo1-workorders", Master = "master";
+    const string Owner = "clearmeasure-aisf-sample-apps", Repo = "demo-agentic-system1-workorders", Master = "master";
     readonly string[] columns = { "Todo", "In Progress", "Technical Design", "Development", "Functional Testing", "Release Queue", "Done" };
     readonly Dictionary<int, Issue> issues = new();
     readonly Dictionary<int, Pr> prs = new();
@@ -577,7 +577,7 @@ sealed class World
     JsonObject PrJson(Pr p, bool detail = false)
     {
         var o = J(("number", p.Number), ("title", p.Title), ("state", p.Open ? "open" : "closed"), ("html_url", $"https://fake/pull/{p.Number}"), ("merged", p.Merged), ("user", J(("login", p.Author))), ("body", p.Body), ("base", J(("ref", Master))),
-            ("head", J(("ref", p.Ref), ("sha", p.Sha), ("repo", J(("full_name", p.Fork ? "someone-else/cmdemo1-workorders" : $"{Owner}/{Repo}"))))), ("draft", p.Draft), ("changed_files", p.Files.Count), ("merge_commit_sha", p.MergeSha));
+            ("head", J(("ref", p.Ref), ("sha", p.Sha), ("repo", J(("full_name", p.Fork ? "someone-else/demo-agentic-system1-workorders" : $"{Owner}/{Repo}"))))), ("draft", p.Draft), ("changed_files", p.Files.Count), ("merge_commit_sha", p.MergeSha));
         if (detail)
         {
             if (p.MergeableNullReads > 0) { p.MergeableNullReads--; o["mergeable"] = null; o["mergeable_state"] = "unknown"; }

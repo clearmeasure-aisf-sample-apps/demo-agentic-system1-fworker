@@ -113,7 +113,7 @@ $OwnerScenarios = [ordered]@{
     Check "the item token is refused for another item's release" ([int]$w.StatusCode -eq 403 -and ($w.Content | ConvertFrom-Json).code -eq 'forbidden') "$([int]$w.StatusCode) $($w.Content)"
     $w = Invoke-WebRequest "http://127.0.0.1:$($script:ApiPort)/api/v1/demo/$n" -Method POST -InFile $mp4 -ContentType 'video/mp4' -Headers @{ Authorization = "Bearer $($script:Workers['vida'].token)" } -SkipHttpErrorCheck
     Check 'a worker credential (not the item owner) is refused' ([int]$w.StatusCode -eq 403) "$([int]$w.StatusCode) $($w.Content)"
-    $rel = try { Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/releases/tags/demo-$b" } catch { $null }
+    $rel = try { Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/releases/tags/demo-$b" } catch { $null }
     Check 'no release was made for the other item' ($null -eq $rel)
     Stop-OwnerClient 'vida'
 }
@@ -881,7 +881,7 @@ $OwnerScenarios['pass-merge: a PASS for a head other than the current one is ref
     $st = Pm-State $y.n; $cm = @((Get-FakeIssue $y.n).comments | Where-Object { "$($_.body)".StartsWith('<!-- factory-state:') })[0]
     $st.verdict.Remove('head_sha'); $json = $st | ConvertTo-Json -Depth 12
     $nb = "$($cm.body)" -replace '(?s)```json.*```', "``````json`n$json`n``````"
-    Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/issues/comments/$($cm.id)" -Method PATCH -Headers @{ Authorization = "Bearer $env:GH_TOKEN" } -Body (@{ body = $nb } | ConvertTo-Json) -ContentType 'application/json' | Out-Null
+    Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/issues/comments/$($cm.id)" -Method PATCH -Headers @{ Authorization = "Bearer $env:GH_TOKEN" } -Body (@{ body = $nb } | ConvertTo-Json) -ContentType 'application/json' | Out-Null
     Check 'the gateway parks it instead of merging (verdict-head-unknown)' (Wait-Until -Seconds 40 { $ps0 = Pm-State $y.n; (Pv $ps0 'park') -and "$($ps0.park.reason)" -eq 'pass-unmerged' })
     Check 'not merged' (-not (Get-FakePr $y.pr).merged)
 }
@@ -936,7 +936,7 @@ $OwnerScenarios['owner: the plant survives a graceful restart: owner, accepted a
         Stop-OwnerClient 'sara'
         # the next restart of this suite must not restore this scenario's plant
         foreach ($ref in @((Get-FakeState).refs | Where-Object { $_ -match '/plant-snapshot$' })) {
-            try { Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/git/$ref" -Method DELETE -Headers @{ Authorization = 'Bearer fake-operator' } | Out-Null } catch { }
+            try { Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/git/$ref" -Method DELETE -Headers @{ Authorization = 'Bearer fake-operator' } | Out-Null } catch { }
         }
         $env:FACTORY_ASSIGN_ACK_SECONDS = $oldAck; $env:FACTORY_PLANT_SNAPSHOT = $oldSnap; Restart-Gateway
     }
@@ -1066,7 +1066,7 @@ $OwnerScenarios['owner: a stale accepted assignment is dropped by the sweep and 
 # Issue 109: a hold label (holdLabels, default hold:owner) is honoured like Demo: a person holds the item, so nothing is offered for it, its open offer
 # is dropped and claim-item is refused; without the label it is offered again.
 $OwnerScenarios['owner: a hold:owner label holds the item for a person: no offer, the open one dropped, claim-item refused; offered again without it'] = {
-    $api = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders"; $gh = @{ Authorization = 'Bearer fake-operator' }
+    $api = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders"; $gh = @{ Authorization = 'Bearer fake-operator' }
     try {
         Start-OwnerClient 'hld1' 'persistent-local'
         $n = New-Item-Fake 'Held by the owner' 'x' ($OwnerLabels + 'worker:hld1')
@@ -1205,7 +1205,7 @@ $OwnerScenarios['owner: board guard: a labelled issue missing from the board is 
         $other = (Fake 'issue' @{ title = 'Not a factory item'; body = 'x'; labels = @('bug') }).number
         $rival = (Fake 'issue' @{ title = 'Two owners'; body = 'x'; labels = ($OwnerLabels + 'AI Factory') }).number
         $closed = (Fake 'issue' @{ title = 'Closed factory item'; body = 'x'; labels = $OwnerLabels }).number
-        [void](Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/issues/$closed" -Method PATCH -Headers @{ Authorization = 'Bearer fake-operator' } -Body (@{ state = 'closed' } | ConvertTo-Json) -ContentType 'application/json')
+        [void](Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/issues/$closed" -Method PATCH -Headers @{ Authorization = 'Bearer fake-operator' } -Body (@{ state = 'closed' } | ConvertTo-Json) -ContentType 'application/json')
         $stranded = (Fake 'issue' @{ title = 'A card without a column'; body = 'x'; labels = $OwnerLabels; onBoard = $true }).number
         Check 'the sweep puts the labelled issue on the board in Technical Design' (Wait-Until -Seconds 40 { (Get-FakeIssue $n).column -eq 'Technical Design' }) ((Get-FakeIssue $n) | ConvertTo-Json -Compress -Depth 3)
         Check 'a card without a column gets the intake column' (Wait-Until -Seconds 20 { (Get-FakeIssue $stranded).column -eq 'Technical Design' })
@@ -1232,7 +1232,7 @@ $OwnerScenarios['owner: an item waits for the items it depends on and is offered
         $script:HeldRow = $null
         Check 'the dependent is held: code depends-on, waiting for both' (Wait-Until -Seconds 30 { $script:HeldRow = @((Get-Plant).plant.held | Where-Object { $_.item -eq $n })[0]; $script:HeldRow -and $script:HeldRow.code -eq 'depends-on' -and @($script:HeldRow.on).Count -eq 2 }) ($script:HeldRow | ConvertTo-Json -Compress)
         Check 'it is not offered' ((Get-Assigned 'dep1' $n).Count -eq 0)
-        $repo = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/issues"
+        $repo = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/issues"
         [void](Invoke-RestMethod "$repo/$d1" -Method PATCH -Headers @{ Authorization = 'Bearer fake-operator' } -Body (@{ state = 'closed' } | ConvertTo-Json) -ContentType 'application/json')
         Check 'one dependency closed: still held, waiting for the other only' (Wait-Until -Seconds 30 { $h = @((Get-Plant).plant.held | Where-Object { $_.item -eq $n })[0]; $h -and @($h.on).Count -eq 1 -and @($h.on)[0] -eq $d2 })
         Check 'still not offered' ((Get-Assigned 'dep1' $n).Count -eq 0)
@@ -1384,7 +1384,7 @@ $OwnerScenarios['owner: a new session of an owner is resent its accepted item; a
 
 # Issue 82: a closed item keeps no park. The sweep removes it; unpark accepts a closed item and removes only the park.
 $OwnerScenarios['unpark: a closed item keeps no park: the sweep removes it, and unpark of a closed item removes only the park'] = {
-    $api = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders"; $gh = @{ Authorization = 'Bearer fake-operator' }
+    $api = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders"; $gh = @{ Authorization = 'Bearer fake-operator' }
     $park = {
         param($title)
         $n = New-Item-Fake $title 'x' ($OwnerLabels + 'worker:cpk')
@@ -1577,7 +1577,7 @@ $OwnerScenarios['settle: a merged item whose master Build stays red keeps its se
 # Issue 114: an item an older gateway stranded (its wait erased at a master-broken park, then closed by its merged pull request: 262, 280) is
 # re-armed by the sweep and settled; a finished item that was never released (272, 276) is settled again through POST /items/{n}/resettle.
 $OwnerScenarios['settle: a stranded merged item is re-armed by the sweep and settled; a finished one is settled again through resettle [full]'] = {
-    $api = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders"; $gh = @{ Authorization = 'Bearer fake-operator' }
+    $api = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders"; $gh = @{ Authorization = 'Bearer fake-operator' }
     Fake 'config' @{ masterFlaky = $true; flakyRunSeconds = 2; rerunSeconds = 2; rerunConclusion = 'failure' } | Out-Null
     $x = Pm-ToValidation
     $v = Do-Verdict $x.n $x.pr; CheckExit 'the PASS verdict' $v 0

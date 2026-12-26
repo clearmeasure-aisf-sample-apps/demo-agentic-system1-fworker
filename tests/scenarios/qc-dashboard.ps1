@@ -88,7 +88,7 @@ $QcDashScenarios = [ordered]@{
         Check 'the available row carries the item, the title, the author and the head' ($row.item -eq $x.n -and "$($row.title)" -like "Trial $($x.n)*" -and "$($row.author)" -ne '' -and "$($row.sha)" -eq (Get-Head $x.pr)) ($row | ConvertTo-Json -Compress)
         Check 'an available row is not stale and has no worker' (-not $row.stale -and "$($row.worker)" -eq '')
     }
-    Check 'the list names the repository for the links' ((Dash-Get '/api/v1/qc').json.repo_url -eq 'https://github.com/clearmeasure-aisf-sample-apps/cmdemo1-workorders')
+    Check 'the list names the repository for the links' ((Dash-Get '/api/v1/qc').json.repo_url -eq 'https://github.com/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders')
     # ready
     $x = Start-QcRun $x 'running'; $rep = Qc-Report $x "http://$(Qc-Fake)"; CheckExit 'x ready' $rep 0
     $row = Dash-WaitRow $x.pr { param($r0) $r0.state -eq 'ready' -and $r0.ContainsKey('url') }

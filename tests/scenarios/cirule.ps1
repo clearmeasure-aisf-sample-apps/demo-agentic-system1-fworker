@@ -102,7 +102,7 @@ $CiRuleScenarios['ci rule: a park that expires, and one an operator releases, st
     $sc = @((Get-FakeIssue $a).comments | Where-Object { "$($_.body)".StartsWith('<!-- factory-state:') })[0]
     $past = [DateTime]::UtcNow.AddMinutes(-1).ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
     $body = [regex]::Replace("$($sc.body)", '("until"\s*:\s*")[^"]+(")', "`${1}$past`${2}")
-    Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/issues/comments/$($sc.id)" -Method PATCH -Headers @{ Authorization = 'Bearer fake-operator' } -Body (@{ body = $body } | ConvertTo-Json) -ContentType 'application/json' | Out-Null
+    Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/issues/comments/$($sc.id)" -Method PATCH -Headers @{ Authorization = 'Bearer fake-operator' } -Body (@{ body = $body } | ConvertTo-Json) -ContentType 'application/json' | Out-Null
     Check 'the sweep removes the expired park and the demotions' (Wait-Until -Seconds 60 { $s = Ci-State $a; -not $s.Contains('park') -and -not $s.Contains('demotions') }) ((Ci-State $a) | ConvertTo-Json -Compress -Depth 4)
     Check 'the journal says the park expired and the counts start again' ((Ci-Comments $a '*expired*count from 0 again*plant event=unparked*').Count -eq 1) (((Get-FakeIssue $a).comments | ForEach-Object { $_.body.Substring(0, [Math]::Min(200, $_.body.Length)) }) -join ' | ')
     $b = & $park3 'Park released'
