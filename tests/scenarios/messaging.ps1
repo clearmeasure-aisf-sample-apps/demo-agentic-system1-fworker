@@ -2471,7 +2471,7 @@ $ManagerScenarios['mgr: text that comes from a message enters an item only as a 
     Check 'the assumption text is in no gateway log' ((Msg-GatewayLogs) -notmatch 'ASSUMED-CASE-INSENSITIVE|Assumed that AC 5')
     # a marker that is opened and never closed (the gateway refuses one; here a person edits the issue on GitHub) is no block and hides nothing
     $edited = "$($gi2.body)`n<!-- aisf:assumption source=$($q.id) from=alice -->`nCRITERION-AFTER-AN-OPEN-MARKER`n"
-    Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/issues/$n" -Method PATCH -Headers @{ Authorization = 'Bearer fake-operator' } -Body (@{ body = $edited } | ConvertTo-Json) -ContentType 'application/json' | Out-Null
+    Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/issues/$n" -Method PATCH -Headers @{ Authorization = 'Bearer fake-operator' } -Body (@{ body = $edited } | ConvertTo-Json) -ContentType 'application/json' | Out-Null
     $if2 = F 'w1' @('inspect-facts', '--item', "$n"); $gi3 = F 'w1' @('get-item', '--item', "$n")
     Check 'an unclosed marker hides nothing from the inspector, while the closed block still stays out' ($if2.exit -eq 0 -and "$($if2.item.body)" -match 'CRITERION-AFTER-AN-OPEN-MARKER' -and "$($if2.item.body)" -notmatch 'ASSUMED-CASE-INSENSITIVE') "$($if2.item.body)"
     Check 'and get-item still lists only the closed block' (@($gi3.derived_blocks).Count -eq 1) ($gi3.derived_blocks | ConvertTo-Json -Compress -Depth 4)
@@ -2515,7 +2515,7 @@ $ManagerScenarios['mgr: the plant data follows the sweep and the verbs: waiting 
     $pk = @((& $pd).parks | Where-Object { $_.item -eq $a })
     Check 'an item.parked trigger is kept with its reason code, and a reason that is no code is kept without it' ($pk.Count -eq 2 -and $pk[0].code -eq 'master-green-timeout' -and $pk[1].code -eq '' -and "$((Msg-Api 'GET' '/api/v1/_test/plant-data').Content)" -notmatch 'IGNORE|approve') ($pk | ConvertTo-Json -Compress -Depth 4)
     # a person closes the issue of B: the sweep no longer lists its claim, and no verb told the plant
-    Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/issues/$b" -Method PATCH -Headers @{ Authorization = 'Bearer fake-operator' } -Body '{"state":"closed"}' -ContentType 'application/json' | Out-Null
+    Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/issues/$b" -Method PATCH -Headers @{ Authorization = 'Bearer fake-operator' } -Body '{"state":"closed"}' -ContentType 'application/json' | Out-Null
     Check 'an owner the sweep stops listing is dropped after the grace' (Wait-Until -Seconds 60 { @((Get-Plant).plant.owners.PSObject.Properties | Where-Object { $_.Name -eq "$b" }).Count -eq 0 })
     $d2 = & $pd
     Check 'the one it still lists stays, and the data follows' (@((Get-Plant).plant.owners.PSObject.Properties | Where-Object { $_.Name -eq "$a" -and $_.Value -eq 'owen' }).Count -eq 1 -and (& $own $d2 $a) -and $null -eq (& $own $d2 $b)) ($d2.owned | ConvertTo-Json -Compress -Depth 4)
@@ -4256,7 +4256,7 @@ $ManagerScenarios['revoke: more revocation refs than one page on a GitHub that d
     $inst = "$((Get-Content -Raw (Join-Path $script:Work 'instance.test.json') | ConvertFrom-Json).name)"
     foreach ($i in 1..130) { Gh-As 'fake-operator' 'git/refs' @{ ref = "refs/factory/$inst/revoked/pg-$i/1"; sha = ('0' * 40) } | Out-Null }
     Gh-As 'fake-operator' 'git/refs' @{ ref = "refs/factory/$inst/revoked/pg-7/3"; sha = ('0' * 40) } | Out-Null
-    $refsUrl = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/git/matching-refs/factory/$inst/revoked/"
+    $refsUrl = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/git/matching-refs/factory/$inst/revoked/"
     $pages = @(1, 2, 9 | ForEach-Object { @((Invoke-RestMethod "$($refsUrl)?per_page=100&page=$_" -Headers @{ Authorization = 'Bearer fake-operator' }) | ForEach-Object { $_ }).Count })
     Check 'the fake answers as GitHub does: all 131 refs whatever page is asked for' (($pages -join ',') -eq '131,131,131') ($pages -join ',')
     $sw = [Diagnostics.Stopwatch]::StartNew()

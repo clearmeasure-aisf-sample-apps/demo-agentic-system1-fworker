@@ -25,8 +25,8 @@ function Bu-Status { (Get-Plant).baseUpdate }
 function Bu-Synced { [void](Wait-Until -Seconds 30 -Message 'the gateway to see the head of master' { (Bu-Status).head -eq (Get-FakeState).masterSha }) }
 function Bu-Events([string]$W, [int]$Item) { , @(Get-WorkerEvents $W | Where-Object { $_.event -eq 'base.updated' -and $_.item -eq $Item }) }
 function Bu-MergeHook([int]$Pr, [string]$Ref, [string]$Sha) {
-    Qc-Hook 'pull_request' @{ action = 'closed'; repository = @{ full_name = 'clearmeasure-aisf-sample-apps/cmdemo1-workorders' }; sender = @{ login = 'a-person' }
-        pull_request = @{ number = $Pr; merged = $true; merge_commit_sha = $Sha; base = @{ ref = 'master' }; head = @{ ref = $Ref; sha = 'f' * 40; repo = @{ full_name = 'clearmeasure-aisf-sample-apps/cmdemo1-workorders' } } } }
+    Qc-Hook 'pull_request' @{ action = 'closed'; repository = @{ full_name = 'clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders' }; sender = @{ login = 'a-person' }
+        pull_request = @{ number = $Pr; merged = $true; merge_commit_sha = $Sha; base = @{ ref = 'master' }; head = @{ ref = $Ref; sha = 'f' * 40; repo = @{ full_name = 'clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders' } } } }
 }
 function Bu-Journal([int]$n, [string]$Event) { @((Get-FakeIssue $n).comments | Where-Object { $_.body -match "<!-- plant event=$Event " }).Count -gt 0 }
 function Bu-Puts([int]$Pr) { @((Fake 'log') | Where-Object { $_ -match "^PUT /repos/[^ ]+/pulls/$Pr/update-branch$" }).Count }
@@ -44,7 +44,7 @@ function Bu-SetVerdict([int]$Item, [int]$Pr, [switch]$NoHead) {
         $mm = [regex]::Match($sc.body, '(?s)```json\s*(.*?)\s*```'); $st = $mm.Groups[1].Value | ConvertFrom-Json -AsHashtable
         $st.verdict = @{ passed = $true; processed = $false; pr = $Pr }; if (-not $NoHead) { $st.verdict.head_sha = (Get-FakePr $Pr).sha }
         $body = $sc.body.Substring(0, $mm.Groups[1].Index) + ($st | ConvertTo-Json -Depth 12 -Compress) + $sc.body.Substring($mm.Groups[1].Index + $mm.Groups[1].Length)
-        [void](Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/issues/comments/$($sc.id)" -Method PATCH -Body (@{ body = $body } | ConvertTo-Json) -ContentType 'application/json')
+        [void](Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/issues/comments/$($sc.id)" -Method PATCH -Body (@{ body = $body } | ConvertTo-Json) -ContentType 'application/json')
     } finally { $lock.Dispose() }
 }
 

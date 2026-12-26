@@ -56,7 +56,7 @@ $LeaderScenarios['leader: the lease is a compare-and-swap with a growing epoch; 
     $rn = Ld-Leader 'gw-b' 'renew' @{ epoch = 2 }
     Check 'the holder renews' ($rn.exit -eq 0 -and $rn.leader -eq $true) ($rn | ConvertTo-Json -Compress -Depth 4)
     # GitHub moves a ref without force only to a descendant: an update from a commit read before another process moved the ref is refused
-    $repo = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders"; $h = @{ Authorization = 'Bearer fake-operator' }
+    $repo = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders"; $h = @{ Authorization = 'Bearer fake-operator' }
     $stale = Invoke-RestMethod "$repo/git/commits" -Method POST -Headers $h -Body (@{ message = '{"kind":"gateway-leader","epoch":3,"holder":"gw-late"}'; tree = $a.tree; parents = @($a.sha) } | ConvertTo-Json) -ContentType 'application/json'
     $u = Invoke-WebRequest "$repo/git/refs/factory/factory-worker/gateway-leader" -Method PATCH -Headers $h -Body (@{ sha = $stale.sha; force = $false } | ConvertTo-Json) -ContentType 'application/json' -SkipHttpErrorCheck
     Check 'a write from a stale read is refused (422 not a fast forward), and the holder still leads' ([int]$u.StatusCode -eq 422 -and "$($u.Content)" -match 'fast forward' -and (Ld-Leader 'gw-b' 'check' @{ epoch = 2 }).leader -eq $true) "$([int]$u.StatusCode) $($u.Content)"

@@ -157,7 +157,7 @@ $ManagerActionScenarios['act: the supervisor drains and resumes a name, the oper
             $r = Msg-Json (Msg-Verb 'accept' "$($ev.data.token)" @{ item = $n })
             Check 'bob accepts the item' ($r.exit -eq 0 -and "$((Msg-Admin '/api/v1/status').plant.owners["$n"])" -eq 'bob') ($r | ConvertTo-Json -Compress)
             # the owner holds the item: the session that owns it is not restarted (a claim call of the same holder asks for a sweep, which reports the hold)
-            $ghApi = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders"; $ghAuth = @{ Authorization = 'Bearer fake-operator' }
+            $ghApi = "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders"; $ghAuth = @{ Authorization = 'Bearer fake-operator' }
             Invoke-RestMethod "$ghApi/issues/$n/labels" -Method POST -Body '{"labels":["hold:owner"]}' -ContentType 'application/json' -Headers $ghAuth | Out-Null
             [void](Msg-Verb 'claim-item' 'test-token' @{ item = $n; holder = 'bob' })
             Check 'the sweep reports the held item' (Wait-Until -Seconds 30 { @((Msg-Admin '/api/v1/status').managerActions.ownerHeld) -contains $n })

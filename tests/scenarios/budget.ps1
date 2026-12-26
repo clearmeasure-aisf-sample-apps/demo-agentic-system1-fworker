@@ -8,8 +8,8 @@ function Bg-Verb([string]$Verb, [hashtable]$Body) {
     $r = Invoke-WebRequest "http://127.0.0.1:$($script:ApiPort)/api/v1/verbs/$Verb" -Method POST -Headers @{ Authorization = 'Bearer test-token' } -Body ($Body | ConvertTo-Json -Compress -Depth 5) -ContentType 'application/json' -SkipHttpErrorCheck -TimeoutSec 120
     @{ status = [int]$r.StatusCode; body = $(try { $r.Content | ConvertFrom-Json -AsHashtable } catch { @{ raw = "$($r.Content)" } }) }
 }
-function Bg-Labeled([int]$n) { Qc-Hook 'issues' @{ action = 'labeled'; label = @{ name = 'factory worker' }; issue = @{ number = $n; labels = @(@{ name = 'factory worker' }) }; repository = @{ full_name = 'clearmeasure-aisf-sample-apps/cmdemo1-workorders' } } }
-function Bg-MasterBuild { Qc-Hook 'workflow_run' @{ action = 'completed'; workflow_run = @{ head_branch = 'master'; head_sha = ('a' * 40); conclusion = 'success'; name = 'Build' }; repository = @{ full_name = 'clearmeasure-aisf-sample-apps/cmdemo1-workorders' } } }
+function Bg-Labeled([int]$n) { Qc-Hook 'issues' @{ action = 'labeled'; label = @{ name = 'factory worker' }; issue = @{ number = $n; labels = @(@{ name = 'factory worker' }) }; repository = @{ full_name = 'clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders' } } }
+function Bg-MasterBuild { Qc-Hook 'workflow_run' @{ action = 'completed'; workflow_run = @{ head_branch = 'master'; head_sha = ('a' * 40); conclusion = 'success'; name = 'Build' }; repository = @{ full_name = 'clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders' } } }
 function Bg-WithGateway([hashtable]$Env, [scriptblock]$Body) {
     $old = @{}; foreach ($k in $Env.Keys) { $old[$k] = [Environment]::GetEnvironmentVariable($k); [Environment]::SetEnvironmentVariable($k, $Env[$k]) }
     try { Restart-Gateway; [void](Wait-Until -Seconds 40 { (Bg-Status).sweep.full -ge 1 }); & $Body }
@@ -42,7 +42,7 @@ $BudgetScenarios['sweep throttle: one full sweep per sweepMinSeconds; a trigger 
         Check 'and that pass matched the item' (Wait-Until -Seconds 20 { @((Bg-Status).plant.assignments | Where-Object { $_.item -eq $n }).Count -eq 1 }) ((Bg-Status).plant.assignments | ConvertTo-Json -Compress)
         $before = (Bg-Status).sweep
         $hooks = @(foreach ($i in 1..4) { Start-ThreadJob -ArgumentList $n, $script:HookPort -ScriptBlock { param($n, $port)
-            $raw = (@{ action = 'labeled'; label = @{ name = 'factory worker' }; issue = @{ number = $n; labels = @(@{ name = 'factory worker' }) }; repository = @{ full_name = 'clearmeasure-aisf-sample-apps/cmdemo1-workorders' } } | ConvertTo-Json -Depth 8 -Compress)
+            $raw = (@{ action = 'labeled'; label = @{ name = 'factory worker' }; issue = @{ number = $n; labels = @(@{ name = 'factory worker' }) }; repository = @{ full_name = 'clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders' } } | ConvertTo-Json -Depth 8 -Compress)
             $h = [Security.Cryptography.HMACSHA256]::new([Text.Encoding]::UTF8.GetBytes('x' * 40)); $sig = 'sha256=' + ([BitConverter]::ToString($h.ComputeHash([Text.Encoding]::UTF8.GetBytes($raw))) -replace '-', '').ToLowerInvariant()
             [int](Invoke-WebRequest "http://127.0.0.1:$port/webhooks/github" -Method POST -Body $raw -ContentType 'application/json' -Headers @{ 'X-GitHub-Event' = 'issues'; 'X-GitHub-Delivery' = [guid]::NewGuid().ToString(); 'X-Hub-Signature-256' = $sig } -SkipHttpErrorCheck).StatusCode } })
         [void]($hooks | Wait-Job -Timeout 60); $hooks | Remove-Job -Force

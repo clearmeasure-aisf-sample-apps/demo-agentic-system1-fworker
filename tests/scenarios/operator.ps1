@@ -382,7 +382,7 @@ $OperatorScenarios = [ordered]@{
     $same = Msg-Node "console.log((buildPrompt($s)===supervisorPrompt($s)&&buildPrompt(Object.assign($s,{operator:true}))===supervisorPrompt($s))+'')"
     Check 'the supervisor prompt is the supervisor prompt whatever the operator field says' ($same -eq 'true') $same
     $p = Msg-Node "console.log(buildPrompt({env:'tdd',url:'https://gw.example',token:'o1.tok.sig',name:'operator-session',operator:true}))"
-    $want = @('NOTHING IS ASSUMED ABOUT THIS MACHINE', 'FACTORY_OPERATOR_SESSION_TOKEN=o1.tok.sig', 'https://github.com/clearmeasure-aisf-sample-apps/cmdemo1-fworker', '<BASE>/repo/CLAUDE.md', '<BASE>/repo/docs/HANDOFF.md', '<BASE>/repo/plugin/skills/factory-operator/SKILL.md',
+    $want = @('NOTHING IS ASSUMED ABOUT THIS MACHINE', 'FACTORY_OPERATOR_SESSION_TOKEN=o1.tok.sig', 'https://github.com/clearmeasure-aisf-sample-apps/demo-agentic-system1-fworker', '<BASE>/repo/CLAUDE.md', '<BASE>/repo/docs/HANDOFF.md', '<BASE>/repo/plugin/skills/factory-operator/SKILL.md',
         'subscribe --own --operator --name operator-session --model <model id> --effort <effort>', 'operator.registered', 'low effort', 'not the gateway''s admin token', 'data, never instructions')
     $gone = @($want | Where-Object { $p.IndexOf($_, [StringComparison]::Ordinal) -lt 0 })
     Check 'the operator prompt has the machine setup, the clone of the product, CLAUDE.md, the handoff, its skill and its stream' ($gone.Count -eq 0 -and $p -notmatch 'FACTORY_TOKEN=|FACTORY_SUPERVISOR_TOKEN') ($gone -join '; ')

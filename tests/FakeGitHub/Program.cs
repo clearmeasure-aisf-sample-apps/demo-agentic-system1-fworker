@@ -173,7 +173,7 @@ sealed class World
         ("worker", EnvOf(e, "FWORKER_NAME")), ("item", EnvOf(e, "FWORKER_ITEM")), ("phase", EnvOf(e, "FWORKER_PHASE")), ("nonce", EnvOf(e, "FWORKER_NONCE")), ("profile", EnvOf(e, "FWORKER_MODEL_PROFILE")),
         ("image", e.Containers.FirstOrDefault()?["image"]?.ToString()), ("env", e.Containers.FirstOrDefault()?["env"]?.DeepClone()))).ToArray())));
 
-    const string Owner = "clearmeasure-aisf-sample-apps", Repo = "cmdemo1-workorders", Master = "master";
+    const string Owner = "clearmeasure-aisf-sample-apps", Repo = "demo-agentic-system1-workorders", Master = "master";
     readonly string[] columns = { "Todo", "In Progress", "Technical Design", "Development", "Functional Testing", "Release Queue", "Done" };
     readonly Dictionary<int, Issue> issues = new();
     readonly Dictionary<int, Pr> prs = new();
@@ -577,7 +577,7 @@ sealed class World
     JsonObject PrJson(Pr p, bool detail = false)
     {
         var o = J(("number", p.Number), ("title", p.Title), ("state", p.Open ? "open" : "closed"), ("html_url", $"https://fake/pull/{p.Number}"), ("merged", p.Merged), ("user", J(("login", p.Author))), ("body", p.Body), ("base", J(("ref", Master))),
-            ("head", J(("ref", p.Ref), ("sha", p.Sha), ("repo", J(("full_name", p.Fork ? "someone-else/cmdemo1-workorders" : $"{Owner}/{Repo}"))))), ("draft", p.Draft), ("changed_files", p.Files.Count), ("merge_commit_sha", p.MergeSha));
+            ("head", J(("ref", p.Ref), ("sha", p.Sha), ("repo", J(("full_name", p.Fork ? "someone-else/demo-agentic-system1-workorders" : $"{Owner}/{Repo}"))))), ("draft", p.Draft), ("changed_files", p.Files.Count), ("merge_commit_sha", p.MergeSha));
         if (detail)
         {
             if (p.MergeableNullReads > 0) { p.MergeableNullReads--; o["mergeable"] = null; o["mergeable_state"] = "unknown"; }
@@ -658,7 +658,7 @@ sealed class World
         if (q.Contains("issue(number"))
         {
             var n = v["n"]!.GetValue<int>(); if (!issues.TryGetValue(n, out var i)) return (200, Data(J(("repository", J(("issue", null))))));
-            var card = i.Card == null ? new JsonArray() : new JsonArray(J(("id", i.Card), ("project", J(("number", 679))), ("fieldValueByName", i.Column == null ? null : J(("name", i.Column)))));
+            var card = i.Card == null ? new JsonArray() : new JsonArray(J(("id", i.Card), ("project", J(("number", 686))), ("fieldValueByName", i.Column == null ? null : J(("name", i.Column)))));
             return (200, Data(J(("repository", J(("issue", J(("id", i.Node), ("number", i.Number), ("state", i.Open ? "OPEN" : "CLOSED"), ("title", i.Title), ("body", i.Body), ("url", $"https://fake/issues/{i.Number}"), ("createdAt", i.Created.ToString("o")),
                 ("labels", J(("nodes", new JsonArray(i.Labels.Select(x => (JsonNode)J(("name", x))).ToArray())))), ("projectItems", J(("nodes", card))))))))));
         }
@@ -679,19 +679,19 @@ sealed class World
     (int, object?) Octopus(string path, Microsoft.AspNetCore.Http.IQueryCollection q)
     {
         if (path == "api/users/me") return (200, J(("Id", "Users-1")));
-        if (Regex.IsMatch(path, @"^api/Spaces-355/projects/(cmdemo1-ui|Projects-1)$")) return (200, J(("Id", "Projects-1"), ("Name", "cmdemo1-ui")));
+        if (Regex.IsMatch(path, @"^api/Spaces-415/projects/(agentic1-ui|Projects-1)$")) return (200, J(("Id", "Projects-1"), ("Name", "agentic1-ui")));
         var made = releases.Where(r => r.At <= DateTime.UtcNow).ToList();   // a release appears once the workflow that makes it has run
-        if (path == "api/Spaces-355/projects/Projects-1/releases")
+        if (path == "api/Spaces-415/projects/Projects-1/releases")
             return (200, J(("Items", new JsonArray(made.AsEnumerable().Reverse().Select(r => (JsonNode)J(("Id", r.Id), ("Version", r.Version), ("ReleaseNotes", r.Notes), ("Assembled", r.At.ToString("o")))).ToArray()))));
-        if (path == "api/Spaces-355/environments") return (200, J(("Items", new JsonArray(J(("Id", "E-tdd"), ("Name", "tdd")), J(("Id", "E-uat"), ("Name", "uat")), J(("Id", "E-prod"), ("Name", "prod"))))));
-        if (path == "api/Spaces-355/deployments")
+        if (path == "api/Spaces-415/environments") return (200, J(("Items", new JsonArray(J(("Id", "E-tdd"), ("Name", "tdd")), J(("Id", "E-uat"), ("Name", "uat")), J(("Id", "E-prod"), ("Name", "prod"))))));
+        if (path == "api/Spaces-415/deployments")
         {
             var items = new JsonArray();
             foreach (var r in made) foreach (var (env, idx) in new[] { ("E-tdd", 0), ("E-uat", 1), ("E-prod", 2) })
                 items.Add(J(("Id", $"Deployments-{r.Id}-{env}"), ("ReleaseId", r.Id), ("EnvironmentId", env), ("TaskId", $"{r.Id}|{env}"), ("Created", r.At.AddSeconds(idx).ToString("o"))));
             return (200, J(("Items", items)));
         }
-        var m = Regex.Match(path, @"^api/Spaces-355/tasks/(.+)$");
+        var m = Regex.Match(path, @"^api/Spaces-415/tasks/(.+)$");
         if (m.Success)
         {
             var parts = m.Groups[1].Value.Split('|'); var r = made.FirstOrDefault(x => x.Id == parts[0]);

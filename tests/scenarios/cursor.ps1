@@ -8,7 +8,7 @@ function Cur-Agents([int]$Item) { , @((Cur-State).agents | Where-Object { $_.bod
 function Cur-R1($Agent) { "$($Agent.body.mcpServers[0].headers.Authorization)".Substring(7) }
 function Cur-Status { (Get-Plant).runtimes.'cursor-cloud' }
 function Cur-Cleanup([int[]]$Items) {
-    foreach ($n in $Items) { if ($n) { [void](Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/issues/$n" -Method PATCH -Headers @{ Authorization = 'Bearer fake-operator' } -Body (@{ state = 'closed' } | ConvertTo-Json) -ContentType 'application/json') } }
+    foreach ($n in $Items) { if ($n) { [void](Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/issues/$n" -Method PATCH -Headers @{ Authorization = 'Bearer fake-operator' } -Body (@{ state = 'closed' } | ConvertTo-Json) -ContentType 'application/json') } }
     foreach ($a in @((Cur-State).agents | Where-Object { -not $_.deleted -and $_.status -eq 'ACTIVE' })) { [void](Fake 'cursor-agent' @{ id = $a.id; status = 'ARCHIVED' }) }
     [void](Wait-Until -Seconds 20 { (Cur-Status).running -eq 0 })
     [void](Invoke-RestMethod "http://127.0.0.1:$($script:ApiPort)/api/v1/runtimes/cursor-cloud/reset" -Method POST -Headers @{ Authorization = 'Bearer test-token' })
@@ -23,7 +23,7 @@ $CursorScenarios = [ordered]@{
         Check 'an agent is launched for the item' (Wait-Until -Seconds 30 { (Cur-Agents $n).Count -gt 0 })
         $a = (Cur-Agents $n)[0]; $b = $a.body
         Check 'the prompt is prompts/bootstrap/api.md with the item and phase' ("$($b.prompt.text)" -match 'You are a factory worker for ONE phase' -and "$($b.prompt.text)" -match "#$n, phase technical-design") "$($b.prompt.text)"
-        Check 'the repository at master, autoCreatePR false' ($b.repos[0].url -eq 'https://github.com/clearmeasure-aisf-sample-apps/cmdemo1-workorders' -and $b.repos[0].startingRef -eq 'master' -and $b.autoCreatePR -eq $false) ($b | ConvertTo-Json -Compress -Depth 6)
+        Check 'the repository at master, autoCreatePR false' ($b.repos[0].url -eq 'https://github.com/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders' -and $b.repos[0].startingRef -eq 'master' -and $b.autoCreatePR -eq $false) ($b | ConvertTo-Json -Compress -Depth 6)
         Check 'one MCP server fworker at the gateway''s public /mcp, with an r1 bearer' (@($b.mcpServers).Count -eq 1 -and $b.mcpServers[0].name -eq 'fworker' -and $b.mcpServers[0].url -eq 'http://gw.test/mcp' -and (Cur-R1 $a) -like 'r1.*')
         Check 'the model is Auto with the cost preference: the Cursor Router auto-smart, optimize_for cost (from /v1/models)' ($b.model.id -eq 'auto-smart' -and @($b.model.params).Count -eq 1 -and $b.model.params[0].id -eq 'optimize_for' -and $b.model.params[0].value -eq 'cost') ($b.model | ConvertTo-Json -Compress -Depth 4)
         Check 'the model Cursor reports for the agent is logged' (Wait-Until -Seconds 10 { @(Get-ChildItem $script:Work -Filter 'gateway*.out' | Select-String -SimpleMatch '"runtime":"cursor-agent-model"').Count -gt 0 })

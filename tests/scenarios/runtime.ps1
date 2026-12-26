@@ -96,10 +96,10 @@ $RuntimeScenarios = [ordered]@{
         $before = @((Get-FakeState).scopedMints).Count
         $g = Fo $name @('git-credential', '--item', $n)
         CheckExit 'git-credential answers' $g 0
-        Check 'with a token, its expiry and the repository' ("$($g.token)" -ne '' -and "$($g.expires_at)" -ne '' -and $g.repository -eq 'clearmeasure-aisf-sample-apps/cmdemo1-workorders' -and $g.username -eq 'x-access-token') ($g | ConvertTo-Json -Compress)
+        Check 'with a token, its expiry and the repository' ("$($g.token)" -ne '' -and "$($g.expires_at)" -ne '' -and $g.repository -eq 'clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders' -and $g.username -eq 'x-access-token') ($g | ConvertTo-Json -Compress)
         $mints = @((Get-FakeState).scopedMints)
         $req = $(if ($mints.Count -gt $before) { $mints[-1] | ConvertFrom-Json -AsHashtable } else { @{} })
-        Check 'GitHub was asked for this repository only, contents write only' ($mints.Count -eq $before + 1 -and @($req.repositories).Count -eq 1 -and $req.repositories[0] -eq 'cmdemo1-workorders' -and @($req.permissions.Keys).Count -eq 1 -and $req.permissions.contents -eq 'write') ($req | ConvertTo-Json -Compress)
+        Check 'GitHub was asked for this repository only, contents write only' ($mints.Count -eq $before + 1 -and @($req.repositories).Count -eq 1 -and $req.repositories[0] -eq 'demo-agentic-system1-workorders' -and @($req.permissions.Keys).Count -eq 1 -and $req.permissions.contents -eq 'write') ($req | ConvertTo-Json -Compress)
         Check 'the token is not written to the gateway log' (@(Get-ChildItem $script:Work -Filter 'gateway*.out' | Select-String -SimpleMatch "$($g.token)").Count -eq 0)
         $m = New-Item-Fake 'Local git credential' 'x' ($OwnerLabels + 'worker:rtlocal4')
         $r = Rt-Own 'rtlocal4' $m; CheckExit 'the local worker owns its item' $r 0
@@ -131,7 +131,7 @@ function Rt-Owner([int]$n) { $o = (Get-Plant).plant.owners; $p = $o.PSObject.Pro
 function Rt-Status { (Get-Plant).runtimes.'cae-job' }
 function Rt-Journal([int]$n, [string]$Pattern) { @((Get-FakeIssue $n).comments | Where-Object { $_.body -match $Pattern }).Count }
 function Rt-Close([int]$n) {
-    [void](Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/issues/$n" -Method PATCH -Headers @{ Authorization = 'Bearer fake-operator' } -Body (@{ state = 'closed' } | ConvertTo-Json) -ContentType 'application/json')
+    [void](Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/issues/$n" -Method PATCH -Headers @{ Authorization = 'Bearer fake-operator' } -Body (@{ state = 'closed' } | ConvertTo-Json) -ContentType 'application/json')
 }
 # The scenario's items are closed, every execution still running ends, and the runtime is healthy again: the next scenario starts clean.
 function Rt-Cleanup([int[]]$Items, [string[]]$Clients = @()) {

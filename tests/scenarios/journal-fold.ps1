@@ -12,7 +12,7 @@ function Jf-SetCount([int]$n, [int]$Count) {
     $st = Pm-State $n; $st.journal.count = $Count; $json = $st | ConvertTo-Json -Depth 12
     $cm = @((Get-FakeIssue $n).comments | Where-Object { "$($_.body)".StartsWith('<!-- factory-state:') })[0]
     $nb = "$($cm.body)" -replace '(?s)```json.*```', "``````json`n$json`n``````"
-    Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/cmdemo1-workorders/issues/comments/$($cm.id)" -Method PATCH -Headers @{ Authorization = "Bearer $env:GH_TOKEN" } -Body (@{ body = $nb } | ConvertTo-Json) -ContentType 'application/json' | Out-Null
+    Invoke-RestMethod "http://127.0.0.1:$($script:FakePort)/repos/clearmeasure-aisf-sample-apps/demo-agentic-system1-workorders/issues/comments/$($cm.id)" -Method PATCH -Headers @{ Authorization = "Bearer $env:GH_TOKEN" } -Body (@{ body = $nb } | ConvertTo-Json) -ContentType 'application/json' | Out-Null
 }
 
 $JournalFoldScenarios = [ordered]@{}
