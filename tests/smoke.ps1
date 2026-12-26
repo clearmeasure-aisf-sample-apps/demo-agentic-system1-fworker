@@ -101,8 +101,8 @@ try {
     $badKeys = @(foreach ($en in @($envs.Keys)) { foreach ($k in @($envs[$en].Keys)) { if ($k -eq 'environments' -or -not $baseRt.Contains($k)) { "$en.$k" } elseif ($envs[$en][$k] -is [System.Collections.IDictionary]) { foreach ($k2 in @($envs[$en][$k].Keys)) { if (-not $baseRt[$k].Contains($k2)) { "$en.$k.$k2" } } } } })
     Check 'config: every environment names only settings of the base runtimes block' ($badKeys.Count -eq 0); if ($badKeys) { "       unknown: $($badKeys -join ', ')" }
     Check 'config: environment names are lower case' (@($envs.Keys | Where-Object { $_ -cne $_.ToLowerInvariant() }).Count -eq 0)
-    Check 'config: tdd routes every phase to cae-job, connected workers first' ($t.preferConnected -eq $true -and @($t.routing | Where-Object { $_.phase -eq '*' -and $_.runtime -eq 'cae-job' }).Count -eq 1)
-    Check 'config: tdd runs at most 2 executions at a time and 30 a day' ($t.caeJob.enabled -eq $true -and $t.caeJob.maxConcurrent -eq 2 -and $t.caeJob.maxExecutionsPerDay -eq 30)
+    Check 'config: tdd routes every phase to cursor-cloud, connected workers first' ($t.preferConnected -eq $true -and @($t.routing | Where-Object { $_.phase -eq '*' -and $_.runtime -eq 'cursor-cloud' }).Count -eq 1)
+    Check 'config: tdd disables cae-job when routing to cursor-cloud' ($t.caeJob.enabled -eq $false)
     Check 'config: no runtime is switched on outside tdd' (@($envs.Keys | Where-Object { $_ -ne 'tdd' -and $envs[$_].caeJob.enabled -eq $true }).Count -eq 0)
     $curDep = (Get-Content -Raw $merged | ConvertFrom-Json -AsHashtable).api.cursor
     Check 'config: the deployed api mode is on in tdd only, one agent at a time, 60 minutes, 6 launches a day, model auto with optimizeFor cost' ($curDep.enabled -eq $true -and @($curDep.environments.Keys).Count -eq 1 -and $curDep.environments.ContainsKey('tdd') -and $curDep.maxConcurrent -eq 1 -and $curDep.maxMinutes -eq 60 -and $curDep.maxExecutionsPerDay -eq 6 -and $curDep.model -eq 'auto' -and $curDep.optimizeFor -eq 'cost')
